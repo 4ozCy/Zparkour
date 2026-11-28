@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "skills": {
+    "game-asset-pipeline": {
+      "source": "Xyloforge/claude-game-skills",
+      "commit": "01ef767c6b41e8b1605cef96d4f0a1e7bd23161d",
+      "sourceType": "github",
+      "skillPath": "skills/game-asset-pipeline/SKILL.md",
+      "computedHash": "b14ceefe533e76cb818458262df6698d6d2e099afe55a8e77a37434794a36954"
+    },
+    "game-detail-bar": {
+      "source": "Xyloforge/claude-game-skills",
+      "commit": "01ef767c6b41e8b1605cef96d4f0a1e7bd23161d",
+      "sourceType": "github",
+      "skillPath": "skills/game-detail-bar/SKILL.md",
+      "computedHash": "bad5094e3fb33b8c87113348065fc54c87939ee22aa7e9431b573a07f780dd7f"
+    }
+  }
+}
