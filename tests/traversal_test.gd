@@ -14,6 +14,8 @@ var only := ""
 
 
 func _ready() -> void:
+	Save.disabled = true
+	Save.data = Save.defaults()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
 			only = a.substr(7)

@@ -160,8 +160,12 @@ func building(id: String, x0: float, x1: float, z0: float, z1: float, h: float, 
 			"s": bx(x0, x1, h, h + ph, z1 - 0.3, z1, "concrete", "concrete", c, {"grounded": false})
 			"w": bx(x0, x0 + 0.3, h, h + ph, z0, z1, "concrete", "concrete", c, {"grounded": false})
 			"e": bx(x1 - 0.3, x1, h, h + ph, z0, z1, "concrete", "concrete", c, {"grounded": false})
-	# Coping band just under the roof line on every side (decoration, no collision).
-	prop(x0 - 0.12, x1 + 0.12, h - t, h, z0 - 0.12, z1 + 0.12, "concrete", "concrete", c, {"collide": false, "grounded": false})
+	# Coping band around the roof line, outside the roof so it never overlaps the roof surface.
+	var o := {"collide": false, "grounded": false, "bottom": true}
+	prop(x0 - 0.12, x1 + 0.12, h - t, h + 0.02, z0 - 0.12, z0, "concrete", "concrete", c, o)
+	prop(x0 - 0.12, x1 + 0.12, h - t, h + 0.02, z1, z1 + 0.12, "concrete", "concrete", c, o)
+	prop(x0 - 0.12, x0, h - t, h + 0.02, z0, z1, "concrete", "concrete", c, o)
+	prop(x1, x1 + 0.12, h - t, h + 0.02, z0, z1, "concrete", "concrete", c, o)
 	anchors[id] = Vector3((x0 + x1) * 0.5, h, (z0 + z1) * 0.5)
 	anchors[id + "_box"] = [x0, x1, z0, z1, h]
 
@@ -375,10 +379,10 @@ func _block_nw() -> void:
 	building("A3", -37, -26, -24, -10, 9.0, "apartment", Color(1.0, 0.97, 0.92), "s")
 	building("A4", -23.5, -10, -24, -10, 11.4, "office", Color(0.95, 0.98, 1.0), "")
 	roof_hut(-67.0, -20.0, 9.6)
-	ac_unit(-62.0, -13.5, 9.6)
-	ac_unit(-60.0, -21.0, 9.6, 0.3)
+	ac_unit(-65.0, -12.6, 9.6)
+	ac_unit(-60.0, -21.5, 9.6, 0.3)
 	# A low wall across the A1 roof: vault it, then take the gap.
-	bx(-57.6, -57.2, 9.6, 10.5, -22.5, -12.5, "concrete", "concrete", Color(0.8, 0.78, 0.75), {"grounded": false})
+	bx(-61.2, -60.8, 9.6, 10.5, -19.8, -11.0, "concrete", "concrete", Color(0.8, 0.78, 0.75), {"grounded": false})
 	pipe(-23.5, -10.5, -46.0, 10.2, 1.0, false)  # vent pipe across the A2 roof: slide under
 	ac_unit(-43.0, -20.5, 10.2)
 	prop(-32.0, -30.0, 9.0, 9.6, -19.0, -15.5, "glass", "glass", Color.WHITE, {"surf": Geo.Surf.METAL, "grounded": false})
@@ -434,10 +438,10 @@ func _block_ne() -> void:
 	building("C4", 66.5, 88, -24, -10, 7.6, "plaster", Color(1.0, 0.85, 0.65), "se")
 	ac_unit(36.0, -14.0, 11.0)
 	roof_hut(43.0, -20.5, 11.0)
-	ac_unit(53.0, -16.0, 6.0, 0.4)
+	ac_unit(53.0, -21.0, 6.0, 0.4)
 	ac_unit(56.5, -20.0, 6.0)
 	pipe(-23.5, -10.5, 59.0, 6.0, 1.0, false)
-	prop(70.0, 72.0, 7.6, 8.1, -20.0, -14.0, "glass", "glass", Color.WHITE, {"surf": Geo.Surf.METAL, "grounded": false})
+	prop(70.0, 72.0, 7.6, 8.1, -13.5, -11.0, "glass", "glass", Color.WHITE, {"surf": Geo.Surf.METAL, "grounded": false})
 	_radio_tower(82.0, -17.0, 7.6)
 	# Back row.
 	building("D1", 10, 30, -60, -33, 18.0, "office", Color(0.85, 0.9, 0.98), "")
@@ -549,27 +553,35 @@ func _block_sw() -> void:
 func _block_se() -> void:
 	building("F1", 10, 26, 10, 28, 12.8, "office", Color(0.88, 0.92, 1.0), "n")
 	building("F2", 30, 44, 10, 24, 9.0, "brick", Color(0.85, 0.8, 0.8), "n")
-	ac_unit(16.0, 22.0, 12.8)
-	ac_unit(36.0, 18.0, 9.0, 0.5)
+	ac_unit(16.0, 25.0, 12.8)
+	ac_unit(40.0, 18.0, 9.0, 0.5)
+	# Billboard over the F2 -> site gap, on the runner's right: run along it onto the 9.6 m slab.
+	bx(43.0, 53.0, 8.6, 13.4, 24.4, 24.8, "poster", "metal", Color(1.0, 0.95, 0.9), {"grounded": false, "bottom": true})
+	prop(43.0, 53.0, 8.6, 13.4, 24.38, 24.42, "neon_pink", "neon_pink", Color(0.4, 0.3, 0.35), {"collide": false, "grounded": false})
+	for px in [43.6, 52.4]:
+		prop(px - 0.15, px + 0.15, 0.12, 8.6, 24.45, 24.75, "metal", "metal", Color(0.35, 0.35, 0.38), {"surf": Geo.Surf.METAL})
+	hint_strip(43.0, 53.0, 9.2, 9.35, 24.36, 24.38)
 	pipe(32.0, 42.0, 21.0, 9.0, 1.0)
 	# Building under construction: open slabs on columns, ramps between floors.
 	var x0 := 52.0
 	var x1 := 80.0
 	var z0 := 16.0
 	var z1 := 40.0
+	# Each slab has a hole over its ramp (x 66..73, z 34..38), in the middle so both sides stay wide.
+	var slab := Color(0.78, 0.78, 0.76)
+	var so := {"grounded": false, "bottom": true}
 	for fy in [3.2, 6.4, 9.6, 12.8]:
-		# Each slab has a hole over its ramp (x 72..79, z 34..38).
-		bx(x0, x1, fy - 0.3, fy, z0, 34.0, "concrete", "concrete", Color(0.78, 0.78, 0.76), {"grounded": false, "bottom": true})
-		bx(x0, 72.0, fy - 0.3, fy, 34.0, z1, "concrete", "concrete", Color(0.78, 0.78, 0.76), {"grounded": false, "bottom": true})
-		bx(79.0, x1, fy - 0.3, fy, 34.0, z1, "concrete", "concrete", Color(0.78, 0.78, 0.76), {"grounded": false, "bottom": true})
-		bx(72.0, 79.0, fy - 0.3, fy, 38.0, z1, "concrete", "concrete", Color(0.78, 0.78, 0.76), {"grounded": false, "bottom": true})
+		bx(x0, x1, fy - 0.3, fy, z0, 34.0, "concrete", "concrete", slab, so)
+		bx(x0, 66.0, fy - 0.3, fy, 34.0, z1, "concrete", "concrete", slab, so)
+		bx(73.0, x1, fy - 0.3, fy, 34.0, z1, "concrete", "concrete", slab, so)
+		bx(66.0, 73.0, fy - 0.3, fy, 38.0, z1, "concrete", "concrete", slab, so)
 	for fy0 in [0.12, 3.2, 6.4, 9.6]:
-		stairs(72.0, 79.0, 34.2, 37.8, fy0, fy0 + 3.2 - (0.12 if fy0 < 1.0 else 0.0), "+x")
+		stairs(66.0, 73.0, 34.2, 37.8, fy0, fy0 + 3.2 - (0.12 if fy0 < 1.0 else 0.0), "+x")
 	var cx := x0 + 0.5
 	while cx < x1:
 		var cz := z0 + 0.5
 		while cz < z1:
-			if not (cx > 71.0 and cx < 80.0 and cz > 33.0 and cz < 39.0):
+			if not (cx > 65.0 and cx < 74.0 and cz > 33.0 and cz < 39.0):
 				bx(cx - 0.25, cx + 0.25, 0.12, 12.5, cz - 0.25, cz + 0.25, "concrete", "concrete", Color(0.7, 0.7, 0.7))
 			cz += 6.0
 		cx += 6.0
@@ -632,7 +644,7 @@ func _tutorial_yard() -> void:
 func _street_props() -> void:
 	var mats := ["car_a", "car_b", "car_c"]
 	var i := 0
-	for x in [-62.0, -48.0, -30.0, 22.0, 41.0, 60.0, 78.0]:
+	for x in [-62.0, -48.0, -20.0, 22.0, 41.0, 60.0, 78.0]:
 		car(x, -5.2 if i % 2 == 0 else 5.2, PI * 0.5 if i % 2 == 0 else -PI * 0.5, mats[i % 3])
 		i += 1
 	car(-5.2, -40.0, 0.0, "car_c")
@@ -645,8 +657,14 @@ func _street_props() -> void:
 			continue
 		lamp(float(x), -9.5)
 		lamp(float(x) + 7.0, 9.5)
-	for x in [-50.0, -18.0, 32.0, 70.0]:
+	for x in [-18.0, 32.0, 70.0]:
 		bench(x, -8.0)
+	# Barriers across the north sidewalk on the street route: vault, vault, slide.
+	for bxp in [-60.0, -55.0]:
+		prop(bxp - 0.2, bxp + 0.2, 0.12, 1.0, -9.9, -7.1, "paint_red", "poster", Color.WHITE)
+	prop(-50.2, -49.8, 1.12, 1.4, -9.9, -7.1, "paint_yellow", "paint_yellow", Color.WHITE, {"grounded": false, "bottom": true})
+	for pz in [-9.85, -7.15]:
+		prop(-50.05, -49.95, 0.12, 1.4, pz - 0.05, pz + 0.05, "metal", "metal", Color(0.4, 0.4, 0.4), {"collide": false})
 	for x in [-62.0, -6.0 - 14.0, 26.0, 56.0]:
 		planter(x, 8.6)
 	# Bus stop: a roof you can climb onto from the bench.

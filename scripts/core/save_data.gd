@@ -13,6 +13,7 @@ const COURSE_IDS := ["rooftop_run", "alley_cat", "skyline_dash"]
 var data: Dictionary = {}
 var storage_ok := true
 var loaded_from := "defaults"  # "file", "backup" or "defaults" (read by tests and the notice)
+var disabled := false  # tests run without touching the player's save
 
 
 func _ready() -> void:
@@ -24,6 +25,7 @@ static func defaults() -> Dictionary:
 		"version": VERSION,
 		"tutorial_done": false,
 		"best_times": {},        # course id -> seconds (float)
+		"best_times_assist": {}, # same, for runs with assisted rolls (kept apart)
 		"medals": {},            # course id -> 0 none, 1 bronze, 2 silver, 3 gold
 		"unlocked": ["rooftop_run"],
 		"best_flow": 0,          # best single chain, any mode
@@ -62,6 +64,11 @@ static func sanitize(src: Dictionary) -> Dictionary:
 		for id in bt:
 			if id in COURSE_IDS and typeof(bt[id]) in [TYPE_INT, TYPE_FLOAT] and float(bt[id]) > 3.0 and float(bt[id]) < 3600.0:
 				d["best_times"][id] = float(bt[id])
+	var bta: Variant = src.get("best_times_assist", {})
+	if bta is Dictionary:
+		for id in bta:
+			if id in COURSE_IDS and typeof(bta[id]) in [TYPE_INT, TYPE_FLOAT] and float(bta[id]) > 3.0 and float(bta[id]) < 3600.0:
+				d["best_times_assist"][id] = float(bta[id])
 	var md: Variant = src.get("medals", {})
 	if md is Dictionary:
 		for id in md:
@@ -128,6 +135,8 @@ func _read(path: String) -> Variant:
 
 
 func save_game() -> void:
+	if disabled:
+		return
 	data["version"] = VERSION
 	var text := JSON.stringify(data, "\t")
 	var f := FileAccess.open(TMP, FileAccess.WRITE)
@@ -163,11 +172,12 @@ func erase_progress() -> void:
 # --- Records -----------------------------------------------------------------
 
 ## Records a finished course. Returns {"best": bool, "medal": int, "prev": float}.
-func record_time(course_id: String, t: float, medal: int) -> Dictionary:
-	var prev: float = float(data["best_times"].get(course_id, 0.0))
+func record_time(course_id: String, t: float, medal: int, assisted := false) -> Dictionary:
+	var table := "best_times_assist" if assisted else "best_times"
+	var prev: float = float(data[table].get(course_id, 0.0))
 	var best := prev <= 0.0 or t < prev
 	if best:
-		data["best_times"][course_id] = t
+		data[table][course_id] = t
 	data["medals"][course_id] = maxi(int(data["medals"].get(course_id, 0)), medal)
 	var idx := COURSE_IDS.find(course_id)
 	if idx >= 0 and idx + 1 < COURSE_IDS.size() and medal >= 1:

@@ -283,8 +283,9 @@ func _floor_info() -> void:
 			var bxf := node.global_transform
 			var side := bxf.basis.x.normalized()
 			var off := (p - bxf.origin).dot(side)
-			if absf(off) < 0.3 and absf(wish.dot(side)) < 0.5:
-				global_position -= side * clampf(off, -0.5 * get_physics_process_delta_time(), 0.5 * get_physics_process_delta_time())
+			if absf(off) < 0.32 and absf(wish.dot(side)) < 0.5:
+				var rate := 1.2 * get_physics_process_delta_time()
+				global_position -= side * clampf(off, -rate, rate)
 
 
 # =============================================================================
@@ -312,6 +313,8 @@ func _ground(dt: float) -> void:
 			target = lerpf(JOG + 0.6, SPRINT, charge) * minf(1.0, wish_len * 1.1)
 	if on_narrow:
 		target = minf(target, BALANCE_SPEED)
+		if speed > BALANCE_SPEED:
+			speed = move_toward(speed, BALANCE_SPEED, 16.0 * dt)  # stepping onto a beam reins the run in
 	if sprinting and speed > JOG - 0.4:
 		charge = minf(1.0, charge + dt / 1.3)
 	elif speed < JOG * 0.7:
